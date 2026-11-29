@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objectif brevet HGEMC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: clair, encourageant, outil d'élève — pas de décor inutile.
+   IDEA: la boîte à fiches de Leitner : chaque question est une fiche qui avance de boîte en boîte.
+   PICTURE: les six piles de fiches dans le bandeau, hauteur = nombre de questions par boîte.
+   COLOUR and TYPE: bleu outremer dominant, blanc, accent orange vif ; Archivo pour les titres, Atkinson Hyperlegible pour la lecture.
+   LAYOUT: bandeau bleu plein écran avec les boîtes, puis une colonne de travail (session, quiz, fiches). */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#14161f,#e9ebf5);--muted:light-dark(#585d72,#a3a8bf);
+--blue:light-dark(#2438c9,#93a0ff);--band:light-dark(#2438c9,#1b2475);--soft:light-dark(#eef0fd,#1a1f3e);
+--card:light-dark(#ffffff,#161a2b);--rule:light-dark(#dcdfec,#2a2f48);--acc:light-dark(#e8501a,#ff8a5c);
+--good:light-dark(#13774a,#62d49c);--goodbg:light-dark(#e1f4e9,#163828);--miss:light-dark(#bf2b18,#ff7f69);--missbg:light-dark(#fbe3de,#41201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 0}
+.top .in{max-width:980px;margin:0 auto;display:grid;gap:6px}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+.top p{margin:0;max-width:60ch;color:#dfe3ff}
+.top p.by{font-weight:700;color:#fff;font-size:18px}
+.boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.4vw,14px);margin-top:22px;align-items:end}
+.bx{display:grid;gap:6px;text-align:center}
+.pile{height:150px;display:flex;align-items:flex-end;justify-content:center}
+.pile i{display:block;width:min(100%,92px);border-radius:6px 6px 0 0;background:repeating-linear-gradient(to top,#fff 0 7px,#c9cff7 7px 8px);box-shadow:4px -4px 0 rgba(0,0,0,.18);transition:height .5s ease;min-height:4px}
+.bx.new .pile i{background:repeating-linear-gradient(to top,#ffd9c7 0 7px,#f1a37f 7px 8px)}
+.bx b{font-family:Archivo,sans-serif;font-size:clamp(20px,3vw,28px);line-height:1}
+.bx span{font-size:13px;color:#cfd5ff;line-height:1.25;padding-bottom:16px}
+.tabs{display:flex;gap:4px;max-width:980px;margin:0 auto;padding-top:4px}
+.tab{border:0;background:transparent;color:#dfe3ff;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:clamp(20px,3.5vw,40px) max(5vw,16px) 56px}
+section[hidden]{display:none}
+.lead{font-size:clamp(22px,3vw,28px);font-family:Archivo,sans-serif;font-weight:800;margin:0 0 6px}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;background:var(--blue);color:light-dark(#fff,#0f1220);padding:13px 22px;border-radius:12px;font-weight:700;min-height:48px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.warn{background:var(--miss);color:#fff}
+.chips{display:grid;gap:14px;margin:22px 0}
+.grp{display:grid;gap:8px}
+.grp h3{font-size:14px;font-weight:600;color:var(--muted)}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:9px 15px;min-height:44px;text-align:start}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue);font-weight:700}
+.prog{display:grid;gap:12px;margin-top:30px}
+.pr{display:grid;grid-template-columns:minmax(0,19em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.bar{height:12px;border-radius:99px;background:var(--soft);position:relative;overflow:hidden}
+.bar i,.bar u{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.bar u{background:color-mix(in srgb,var(--blue) 30%,transparent)}
+.bar i{background:var(--blue)}
+.pr em{font-style:normal;text-align:right;color:var(--muted);white-space:nowrap}
+.legend{font-size:14px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--blue)}
+.legend span.s::before{background:color-mix(in srgb,var(--blue) 30%,var(--soft))}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.track{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:22px}
+.track i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qtext{font-size:clamp(21px,2.8vw,27px);font-weight:700;line-height:1.3;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:start;border:2px solid var(--rule);background:var(--card);border-radius:14px;padding:13px 16px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt kbd{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font:700 14px Archivo,sans-serif}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}
+.opt.ko{border-color:var(--miss);background:var(--missbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{margin-top:18px;border-radius:14px;padding:16px 18px;display:grid;gap:8px}
+.fb.ok{background:var(--goodbg)}.fb.ko{background:var(--missbg)}
+.fb strong{font-size:18px}.fb.ok strong{color:var(--good)}.fb.ko strong{color:var(--miss)}
+.fb small{color:var(--muted);font-size:14px}
+.score{font:800 clamp(44px,8vw,72px)/1 Archivo,sans-serif;color:var(--blue)}
+.errs{display:grid;gap:10px;margin:22px 0;padding:0;list-style:none}
+.errs li,.fiche{border:1px solid var(--rule);border-radius:12px;padding:12px 16px;background:var(--card)}
+.errs b,.fiche b{color:var(--good)}
+.fiches{display:grid;gap:10px;margin-top:20px}
+.fiche p{margin:0}.fiche small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.dot{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.dot.a{background:var(--goodbg);color:var(--good)}
+.confirm{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--missbg);display:grid;gap:10px}
+.note{margin-top:40px;font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:600px){
+ .boxes{gap:5px}.pile{height:96px}.bx span{font-size:11px}
+ .pr{grid-template-columns:minmax(0,1fr) 5em}.pr .bar{grid-column:1/-1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.pile i,.track i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <h1>Objectif brevet · HGEMC 3e</h1>
+  <p class="by">Mme Thomann</p>
+  <p>Chaque question est une fiche. Bien répondue, elle passe dans la boîte suivante et revient plus tard. Ratée, elle retourne en boîte 1.</p>
+  <div class="boxes" id="boxes" aria-label="Répartition des questions dans les boîtes"></div>
+ </div>
+ <nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-v="home" aria-selected="true">S’entraîner</button>
+  <button class="tab" role="tab" data-v="fiches" aria-selected="false">Fiches</button>
+ </nav>
+</header>
+<main>
+ <section id="home"></section>
+ <section id="quiz" hidden></section>
+ <section id="end" hidden></section>
+ <section id="fiches" hidden></section>
+ <p class="note">Les séquences s’ajoutent au fil de l’année, après leur étude en classe. La progression est enregistrée dans le navigateur de l’élève, sur son appareil.</p>
+</main>
+<script>
+{
+const C={
+ "3H1":["Histoire","Civils et militaires dans la Première Guerre mondiale"],
+ "3H2":["Histoire","Démocraties et régimes totalitaires dans l’entre-deux-guerres"],
+ "3H3":["Histoire","La Deuxième Guerre mondiale, une guerre d’anéantissement"],
+ "3H4":["Histoire","La France défaite et occupée"],
+ "3H5":["Histoire","Indépendances et nouveaux États"],
+ "3H6":["Histoire","Un monde bipolaire : la guerre froide"],
+ "3H7":["Histoire","Le projet européen"],
+ "3H8":["Histoire","Enjeux et conflits après 1989"],
+ "3H9":["Histoire","1944-1947 : refonder la République"],
+ "3H10":["Histoire","La Ve République"],
+ "3H11":["Histoire","Femmes et hommes, 1950-1980"],
+ "3G1":["Géographie","Les aires urbaines en France"],
+ "3G2":["Géographie","Les espaces productifs et leurs évolutions"],
+ "3G3":["Géographie","Les espaces de faible densité et leurs atouts"],
+ "3G4":["Géographie","Aménager pour réduire les inégalités"],
+ "3G5":["Géographie","Les territoires ultramarins"],
+ "3G6":["Géographie","L’UE, territoire de référence"],
+ "3G7":["Géographie","La France et l’Europe dans le monde"],
+ "3EMC1":["EMC","Les règles du jeu démocratique"],
+ "3EMC3":["EMC","L’engagement collectif"]
+};
+// Séquences ouvertes aux élèves (vues en classe). Ajouter un code ici pour ouvrir une séquence.
+const OPEN=["3H1","3H2","3H3","3G1","3G2","3G3","3EMC1"];
+const RAW={
+"3H1":[
+["Quelles sont les dates de la Première Guerre mondiale ?","1914-1918","1912-1916","1914-1919","1916-1920","La guerre commence en août 1914 et s’arrête avec l’armistice du 11 novembre 1918."],
+["Quel événement déclenche la guerre le 28 juin 1914 ?","L’attentat de Sarajevo","L’invasion de la Belgique","La bataille de la Marne","La révolution russe","L’archiduc François-Ferdinand, héritier de l’Autriche-Hongrie, est assassiné à Sarajevo : c’est le déclencheur."],
+["Quels pays forment la Triple-Entente ?","La France, le Royaume-Uni et la Russie","L’Allemagne, l’Autriche-Hongrie et l’Italie","La France, l’Allemagne et la Russie","Le Royaume-Uni, les États-Unis et le Japon","On les appelle les « Alliés ». L’Allemagne, l’Autriche-Hongrie et l’Italie forment la Triple-Alliance."],
+["Comment appelle-t-on l’Allemagne, l’Autriche-Hongrie et leurs alliés pendant la guerre ?","Les Empires centraux","Les Alliés","La Triple-Entente","L’Axe","Attention : l’Axe désigne le camp allemand pendant la Seconde Guerre mondiale."],
+["Comment appelle-t-on l’engrenage qui transforme un conflit local en guerre européenne en 1914 ?","Le jeu des alliances","La guerre froide","La décolonisation","La mondialisation","L’Autriche-Hongrie attaque la Serbie ; par les alliances, la Russie, l’Allemagne, la France puis le Royaume-Uni entrent en guerre."],
+["En quelle année a lieu la bataille de Verdun ?","1916","1914","1917","1918","De février à décembre 1916, elle fait plus de 300 000 morts français et allemands."],
+["Comment appelle-t-on la seule route de ravitaillement de Verdun ?","La Voie sacrée","La ligne Maginot","Le Chemin des Dames","La route Napoléon","Camions, soldats et munitions y circulent jour et nuit pour tenir le front."],
+["Comment appelle-t-on la phase où les armées, enterrées dans les tranchées, s’affrontent sur un front immobile ?","La guerre de position","La guerre de mouvement","La guerre éclair","La guerre froide","Elle dure de fin 1914 à 1917. La guerre de mouvement correspond à 1914 et 1918."],
+["Comment appelle-t-on les soldats qui refusent d’obéir et de remonter au front ?","Des mutins","Des poilus","Des munitionnettes","Des bolcheviks","À bout de forces, certains soldats se révoltent contre le commandement : ce sont des mutineries."],
+["Qu’est-ce qu’une guerre totale ?","Une guerre qui mobilise toutes les ressources d’un pays et touche aussi les civils","Une guerre qui ne dure que quelques semaines","Une guerre sans combats directs","Une guerre entre deux pays seulement","Soldats, civils, économie et esprits sont mobilisés : 8 millions de Français sont mobilisés."],
+["Comment appelle-t-on les femmes qui travaillent dans les usines d’armement ?","Les munitionnettes","Les suffragettes","Les infirmières","Les marraines de guerre","Elles remplacent les hommes partis au front et fabriquent des obus. D’autres femmes travaillent aux champs."],
+["Qu’est-ce que la propagande ?","Les moyens (affiches, presse, films) utilisés par l’État pour influencer l’opinion","Le rationnement de la nourriture","Le refus de combattre","Un emprunt de guerre","Elle sert à maintenir le moral : on parle de « bourrage de crâne »."],
+["Quel peuple est victime d’un génocide organisé par l’Empire ottoman à partir de 1915 ?","Les Arméniens","Les Serbes","Les Grecs","Les Polonais","Environ 1,2 million de morts : c’est le premier génocide du XXe siècle."],
+["En quelle année les États-Unis entrent-ils en guerre ?","1917","1914","1916","1918","En avril 1917, sous la présidence de Woodrow Wilson."],
+["Qui dirige les bolcheviks qui prennent le pouvoir en Russie en octobre 1917 ?","Lénine","Staline","Nicolas II","Clemenceau","Ils promettent « la paix, le pain, la terre » : c’est la naissance du premier État communiste."],
+["Qui est surnommé « le Père la Victoire » ?","Georges Clemenceau","Philippe Pétain","Ferdinand Foch","Woodrow Wilson","Président du Conseil à partir de 1917. Pétain est le vainqueur de Verdun, Foch le commandant en chef des armées alliées en 1918."],
+["Quel jour l’armistice est-il signé avec l’Allemagne ?","11 novembre 1918","8 mai 1945","28 juin 1919","14 juillet 1918","L’armistice est un accord qui arrête les combats. Le 28 juin 1919 est la date du traité de Versailles."],
+["Que décide le traité de Versailles en 1919 ?","Il juge l’Allemagne seule responsable de la guerre et crée la SDN","Il crée l’Union européenne","Il donne la victoire à l’Allemagne","Il met fin à la Seconde Guerre mondiale","La SDN (Société des Nations) doit maintenir la paix. De grands empires disparaissent et de nouveaux États naissent."],
+["Quel est le bilan humain de la Première Guerre mondiale ?","Environ 9 millions de morts","Environ 1 million de morts","Environ 60 millions de morts","Environ 100 000 morts","S’y ajoutent 6 millions d’invalides. Les 60 millions de morts correspondent à la Seconde Guerre mondiale."],
+["Qui sont les « gueules cassées » ?","Des soldats gravement blessés au visage","Des soldats fusillés pour l’exemple","Des déserteurs","Des prisonniers de guerre","Ils font partie des 6 millions d’invalides de la guerre."]
+],
+"3H2":[
+["En quelle année Staline succède-t-il à Lénine ?","1924","1917","1929","1933","Il devient peu à peu le seul maître de l’URSS, qu’il dirige jusqu’en 1953."],
+["Quel rival Staline écarte-t-il pour prendre tout le pouvoir ?","Trotski","Lénine","Goebbels","Léon Blum","Trotski est exclu du parti en 1927, puis expulsé d’URSS en 1929."],
+["Qu’est-ce que la collectivisation ?","La mise en commun forcée des terres dans des kolkhozes","Le partage des grandes propriétés entre les paysans","La construction de grandes usines","La vente des terres à des entreprises privées","Elle est imposée par Staline à partir de 1929."],
+["Comment appelle-t-on les paysans aisés opposés à la collectivisation ?","Les koulaks","Les kolkhozes","Les bolcheviks","Les pionniers","Ils sont déportés. En 1932-1933, une famine tue des millions d’Ukrainiens."],
+["Comment appelle-t-on la vague de répression qui frappe l’URSS de 1936 à 1938 ?","La Grande Terreur","La Nuit de Cristal","La collectivisation","Les plans quinquennaux","Des centaines de milliers de personnes sont exécutées ou envoyées au goulag."],
+["Qu’est-ce que le goulag ?","L’ensemble des camps de travail forcé où Staline enferme ses opposants","Un camp d’extermination nazi","La police politique nazie","Le parlement soviétique","La police politique (le NKVD) traque les opposants."],
+["Quel surnom la propagande donne-t-elle à Staline ?","Le « petit père des peuples »","Le Führer","Le « Père la Victoire »","Le Duce","C’est un exemple de culte de la personnalité : le chef est présenté comme un être supérieur."],
+["Quel événement de 1929 déclenche une crise économique mondiale ?","Le krach de Wall Street","La révolution russe","Le traité de Versailles","L’incendie du Reichstag","En Allemagne, la crise fait 6 millions de chômeurs : beaucoup se tournent vers le parti nazi."],
+["Quel jour Hitler devient-il chancelier d’Allemagne ?","30 janvier 1933","1er septembre 1939","9 novembre 1938","28 juin 1919","Il arrive au pouvoir légalement. Après l’incendie du Reichstag, il obtient les pleins pouvoirs en mars 1933."],
+["Quel titre Hitler prend-il en 1934 ?","Führer","Duce","Tsar","Président du Conseil","Il devient le guide, chef absolu du Reich. Le Duce est Mussolini, en Italie."],
+["Comment s’appelle le parti nazi ?","Le NSDAP","La SFIO","Le parti communiste","Le Front populaire","C’est le parti unique de l’Allemagne nazie. La SFIO est le parti de Léon Blum."],
+["Qu’est-ce qu’un régime totalitaire ?","Un régime dirigé par un chef tout-puissant et un parti unique, qui veut contrôler toute la société","Un régime où le peuple élit librement ses représentants","Une monarchie où le roi partage le pouvoir","Un régime sans chef","Il impose une idéologie par la propagande et la terreur ; aucune liberté n’y est tolérée."],
+["Qui est le ministre de la Propagande d’Hitler ?","Joseph Goebbels","Léon Trotski","Léon Blum","Benito Mussolini","Il contrôle la presse, la radio et le cinéma."],
+["Quelle organisation embrigade les jeunes dans l’Allemagne nazie ?","Les Jeunesses hitlériennes","Les Pionniers","La Gestapo","La SFIO","En URSS, les enfants de 10 à 14 ans sont encadrés par les Pionniers."],
+["Qu’est-ce qu’un autodafé ?","Le fait de brûler en public des livres interdits","Un défilé militaire","Un camp de travail forcé","Une affiche de propagande","Les nazis organisent un grand autodafé le 10 mai 1933."],
+["Quelles lois retirent aux Juifs allemands la citoyenneté en 1935 ?","Les lois de Nuremberg","Les accords de Matignon","Les lois de Vichy","Le traité de Versailles","C’est une étape de l’antisémitisme nazi, c’est-à-dire de la haine envers les Juifs."],
+["Que se passe-t-il pendant la nuit du 9 au 10 novembre 1938 (Nuit de Cristal) ?","Les nazis organisent des violences contre les Juifs","Hitler devient chancelier","L’Allemagne annexe l’Autriche","Le Reichstag est incendié","Synagogues incendiées, magasins juifs pillés, milliers de Juifs arrêtés."],
+["Qu’est-ce que l’Anschluss, en mars 1938 ?","L’annexion de l’Autriche par l’Allemagne","L’annexion des Sudètes","L’alliance avec l’Italie","L’invasion de la Pologne","En octobre 1938, Hitler annexe aussi les Sudètes, en Tchécoslovaquie."],
+["Que se passe-t-il à Paris le 6 février 1934 ?","Les ligues d’extrême droite manifestent violemment devant la Chambre des députés","Le Front populaire gagne les élections","Une grève générale paralyse le pays","Hitler envahit la France","L’émeute fait 15 morts et fait craindre un coup de force contre la démocratie."],
+["Qu’est-ce que l’antiparlementarisme ?","Le rejet des députés et de la République parlementaire","Le soutien au Parlement","Le droit de vote des femmes","Une loi sociale","Les scandales politiques et la crise le nourrissent dans les années 1930."],
+["En quelle année le Front populaire gagne-t-il les élections ?","1936","1934","1938","1945","En mai 1936. Léon Blum, chef de la SFIO, devient président du Conseil en juin."],
+["Que donnent les accords de Matignon en juin 1936 ?","La semaine de 40 heures et les congés payés","Le droit de vote des femmes","La Sécurité sociale","La retraite à 60 ans","Ces mesures montrent que la démocratie française résiste à la crise."]
+],
+"3H3":[
+["Quelles sont les dates de la Seconde Guerre mondiale ?","1939-1945","1938-1944","1940-1945","1939-1944","Elle commence avec l’invasion de la Pologne en septembre 1939 et finit avec la capitulation du Japon le 2 septembre 1945."],
+["Quel pays l’Allemagne envahit-elle le 1er septembre 1939 ?","La Pologne","La France","L’URSS","La Belgique","Le Royaume-Uni et la France déclarent alors la guerre à l’Allemagne."],
+["Que veut conquérir Hitler à l’Est ?","Un « espace vital »","Des colonies en Afrique","L’Alsace-Lorraine","Le pétrole arabe","C’est un territoire où les nazis veulent installer des Allemands."],
+["Avec qui Hitler signe-t-il un pacte le 23 août 1939 ?","Avec Staline","Avec la France","Avec les États-Unis","Avec le Royaume-Uni","Ce pacte germano-soviétique lui permet d’envahir la Pologne sans craindre l’URSS."],
+["Quels pays forment l’Axe ?","L’Allemagne, l’Italie et le Japon","L’Allemagne, l’Autriche-Hongrie et l’Italie","Le Royaume-Uni, l’URSS et les États-Unis","La France, l’Italie et l’Espagne","En face, les Alliés : le Royaume-Uni, puis l’URSS, les États-Unis, la France libre…"],
+["Comment s’appelle l’attaque allemande contre l’URSS le 22 juin 1941 ?","L’opération Barbarossa","L’opération Overlord","La guerre éclair","La solution finale","Pour Hitler, c’est la lutte du nazisme contre le communisme : il veut détruire l’URSS."],
+["Quel événement fait entrer les États-Unis dans la guerre ?","L’attaque japonaise sur Pearl Harbor","La bataille de Stalingrad","Le débarquement en Normandie","L’invasion de la Pologne","Le 7 décembre 1941, le Japon attaque la base américaine de Pearl Harbor, à Hawaï."],
+["En quelle année la guerre devient-elle mondiale ?","1941","1939","1943","1945","Avec l’attaque de l’URSS et l’entrée en guerre des États-Unis, on se bat sur tous les continents."],
+["Qu’est-ce qu’une guerre d’anéantissement ?","Une guerre où l’on veut détruire toutes les capacités humaines et matérielles de l’ennemi","Une guerre courte et peu meurtrière","Une guerre sans combats directs","Une guerre uniquement navale","À l’Est, les nazis veulent soumettre les peuples slaves et exterminer les Juifs."],
+["Au bord de quel fleuve se trouve Stalingrad ?","La Volga","Le Rhin","Le Danube","La Vistule","L’armée allemande l’attaque à l’été 1942 ; on se bat rue par rue, maison par maison."],
+["Pourquoi la bataille de Stalingrad est-elle un tournant de la guerre ?","C’est la première grande défaite allemande","C’est l’entrée en guerre des États-Unis","C’est la fin de la guerre","C’est une victoire du Japon","Encerclée, la VIe armée allemande capitule le 2 février 1943. L’Armée rouge passe à l’offensive."],
+["Quelle victoire américaine de juin 1942 arrête l’avancée du Japon dans le Pacifique ?","Midway","Pearl Harbor","Stalingrad","Hiroshima","Les États-Unis commencent ensuite la reconquête du Pacifique."],
+["Qu’est-ce qu’un ghetto ?","Un quartier fermé où les nazis enferment les Juifs","Un camp de travail en URSS","Une base militaire","Une ville bombardée","Dès 1939-1940 en Pologne ; beaucoup y meurent de faim."],
+["Qui fusille les Juifs en URSS à partir de 1941 ?","Les Einsatzgruppen","L’Armée rouge","La Résistance","Les bolcheviks","Ces unités SS pratiquent la « Shoah par balles » : à Kiev, 33 771 Juifs sont tués en deux jours."],
+["Où les responsables nazis organisent-ils la « solution finale », le 20 janvier 1942 ?","À Wannsee","À Nuremberg","À Munich","À Varsovie","La « solution finale » désigne l’extermination de tous les Juifs d’Europe."],
+["Quel est le plus grand centre de mise à mort nazi ?","Auschwitz-Birkenau","Dachau","Buchenwald","Struthof","Environ 1 million de Juifs y sont tués dans des chambres à gaz."],
+["Combien de Juifs sont assassinés pendant la guerre ?","Entre 5 et 6 millions","Environ 500 000","Environ 1 million","Environ 60 millions","C’est la Shoah (« catastrophe » en hébreu), le génocide des Juifs."],
+["Comment appelle-t-on le génocide des Tsiganes ?","Le Samudaripen","La Shoah","Le ghetto","La solution finale","Au moins 200 000 Tsiganes sont exterminés par les nazis."],
+["Quel jour a lieu le débarquement allié en Normandie ?","6 juin 1944","1er septembre 1939","8 mai 1945","2 février 1943","Les Alliés ouvrent un nouveau front à l’Ouest."],
+["Quel jour l’Allemagne capitule-t-elle ?","8 mai 1945","11 novembre 1918","2 septembre 1945","6 juin 1944","La guerre continue en Asie jusqu’à la capitulation du Japon, le 2 septembre 1945."],
+["Quelles villes sont détruites par des bombes atomiques en août 1945 ?","Hiroshima et Nagasaki","Tokyo et Kyoto","Dresde et Berlin","Pearl Harbor et Midway","Les 6 et 9 août 1945. À Hiroshima, environ 70 000 personnes meurent sur le coup."],
+["Combien de morts la Seconde Guerre mondiale fait-elle ?","Environ 60 millions","Environ 9 millions","Environ 18 millions","Environ 100 millions","Plus de la moitié sont des civils. L’URSS est le pays le plus touché, avec plus de 25 millions de morts."],
+["Quel crime nouveau est jugé au procès de Nuremberg ?","Le crime contre l’humanité","La haute trahison","L’espionnage","La désertion","De novembre 1945 à octobre 1946, un tribunal international juge des dirigeants nazis : 12 sont condamnés à mort."]
+],
+"3G1":[
+["Qu’est-ce qu’une aire urbaine ?","Un pôle urbain et sa couronne périurbaine","Le centre historique d’une ville","Les communes rurales d’un département","Une zone commerciale","Depuis 2020, l’Insee parle d’« aire d’attraction d’une ville »."],
+["Qu’est-ce que le pôle urbain ?","La ville-centre et sa banlieue, qui forment une agglomération continue","Les communes rurales autour de la ville","Le quartier d’affaires","La gare TGV","Il concentre les emplois."],
+["Qu’est-ce qui définit une commune de la couronne périurbaine ?","Au moins 15 % de ses actifs travaillent dans le pôle urbain","Elle compte plus de 100 000 habitants","Elle est au bord de la mer","Elle n’a aucun habitant","Ces communes, souvent rurales, sont entourées de champs."],
+["Combien d’habitants compte l’aire urbaine de Lille ?","Environ 1,5 million","Environ 500 000","Environ 4 millions","Environ 13 millions","C’est la 4e aire urbaine de France, après Paris, Lyon et Marseille-Aix."],
+["Quel est le quartier d’affaires de Lille ?","Euralille","La Défense","La Part-Dieu","Le Vieux-Lille","Grâce à la gare Lille-Europe, les TGV relient Lille à Paris, Bruxelles et Londres : c’est une métropole européenne."],
+["Comment appelle-t-on les déplacements quotidiens entre le domicile et le travail ?","Les migrations pendulaires","Les migrations internationales","L’exode rural","Le tourisme","Le plus souvent en voiture : embouteillages et pollution."],
+["Qu’est-ce que la périurbanisation ?","L’installation de citadins dans les communes rurales autour des villes","Le départ des habitants vers l’étranger","La rénovation des centres-villes","La construction de gratte-ciel","Depuis les années 1970 : ils cherchent le calme et une maison avec jardin, mais travaillent toujours en ville."],
+["Comment appelle-t-on la transformation d’espaces naturels ou agricoles en espaces construits ?","L’artificialisation des sols","La gentrification","La littoralisation","La métropolisation","Bâtiments, routes et parkings remplacent champs et forêts."],
+["Quel objectif fixe la loi Climat et résilience de 2021 ?","Zéro artificialisation nette en 2050","Interdire les voitures en ville","Construire une nouvelle ville par région","Doubler la population des campagnes","Il s’agit de freiner l’étalement urbain."],
+["Qu’est-ce que la gentrification ?","La transformation d’un quartier ancien au profit de populations plus aisées","L’extension de la ville sur les campagnes","Le recul de l’industrie","La construction de logements sociaux","Les loyers augmentent et les habitants modestes partent plus loin."],
+["Quels acteurs aménagent les villes ?","L’État, les communes et les intercommunalités","Seulement les habitants","Seulement les entreprises","L’ONU","Exemple d’intercommunalité : la Métropole européenne de Lille."],
+["Quelle est la densité moyenne de la France métropolitaine ?","Environ 120 hab./km²","Environ 12 hab./km²","Environ 500 hab./km²","Environ 1 200 hab./km²","La population est très inégalement répartie."],
+["Qu’est-ce que la métropolisation ?","La concentration des hommes et des activités dans les grandes villes","Le départ des habitants vers la campagne","La construction de villes nouvelles","Le recul des grandes villes","Les grandes aires urbaines rassemblent les emplois et les services."],
+["Quelles régions gagnent beaucoup d’habitants ?","L’Ouest et le Sud","Le Nord et l’Est","Les montagnes","Le Massif central","Rennes, Nantes, Bordeaux, Toulouse, Montpellier attirent. Les Hauts-de-France et le Grand Est stagnent."],
+["Comment appelle-t-on l’attraction de la population vers les régions ensoleillées ?","L’héliotropisme","La littoralisation","La périurbanisation","La gentrification","Exemples : le Midi en France, la Sun Belt aux États-Unis."],
+["Qu’est-ce que la littoralisation ?","La concentration des hommes et des activités sur les littoraux","L’érosion des côtes","La construction de ports","Le tourisme en montagne","Les communes littorales couvrent 4 % du territoire mais ont une densité 2,5 fois supérieure à la moyenne."],
+["Quelle est la 2e aire urbaine de France ?","Lyon","Marseille-Aix","Lille","Toulouse","Paris (13 millions), puis Lyon (2,3 millions), Marseille-Aix (1,9 million) et Lille (1,5 million)."],
+["Lequel de ces fleuves se jette dans la mer Méditerranée ?","Le Rhône","La Seine","La Loire","La Garonne","La Seine se jette dans la Manche, la Loire et la Garonne dans l’océan Atlantique."],
+["Lequel de ces pays a une frontière avec la France métropolitaine ?","La Suisse","L’Autriche","Les Pays-Bas","Le Portugal","Les pays frontaliers : Belgique, Luxembourg, Allemagne, Suisse, Italie, Monaco, Andorre, Espagne."]
+],
+"3G2":[
+["Qu’est-ce qu’un espace productif ?","Un espace aménagé par des acteurs pour produire des richesses","Un espace protégé où l’on ne construit pas","Un espace réservé aux logements","Un espace sans activité humaine","Il peut produire des produits agricoles, industriels ou des services."],
+["Quelle est la matière première de l’usine Blédina de Steenvoorde ?","Le lait","Le minerai de fer","Le blé","Le charbon","Il vient de plus de 400 fermes de la région : c’est au départ une laiterie créée par des fermiers des Flandres."],
+["Quelle autoroute dessert l’usine Blédina de Steenvoorde ?","L’A25","L’A1","L’A16","L’A75","Elle la relie à Lille, à Dunkerque et à la Belgique."],
+["Qu’est-ce que l’industrie agroalimentaire ?","Une industrie qui transforme des produits agricoles en aliments","Une industrie qui fabrique de l’acier","Une agriculture biologique","Le commerce des aliments","Exemple : transformer le lait en lait pour bébé à Steenvoorde."],
+["À quel groupe appartient Blédina ?","Danone","ArcelorMittal","Airbus","TotalEnergies","Danone est une multinationale qui vend ses produits dans plus de 120 pays."],
+["Qu’est-ce qu’une multinationale ?","Une entreprise qui a des usines ou des filiales dans plusieurs pays","Une entreprise publique","Une petite entreprise familiale","Une association internationale","Les laits en poudre de Steenvoorde sont exportés vers l’Italie, le Moyen-Orient et l’Afrique."],
+["Lequel de ces acteurs est un acteur public ?","La Région Hauts-de-France","Le groupe Danone","Une ferme laitière","ArcelorMittal","Les acteurs publics : l’État, la Région, l’intercommunalité, les communes. Les acteurs privés : entreprises, habitants."],
+["Que fait l’usine Blédina pour respecter le développement durable ?","Elle utilise une chaufferie biomasse et recycle près de 90 % de ses déchets","Elle ferme le week-end","Elle importe son lait de Chine","Elle produit plus de plastique","Le développement durable répond aux besoins du présent sans compromettre ceux des générations futures."],
+["Quelle industrie trouve-t-on à Florange, en Lorraine ?","La sidérurgie (l’acier)","L’agroalimentaire","L’aéronautique","Le textile","Le site de Florange est créé en 1948 dans la vallée de la Fensch."],
+["Quand la dernière mine de fer lorraine ferme-t-elle ?","1997","1948","2012","1968","Le minerai lorrain coûtait trop cher face à la concurrence."],
+["À quel groupe mondial appartient le site de Florange depuis 2006 ?","ArcelorMittal","Danone","Renault","Airbus","En 2012-2013, il ferme définitivement les hauts-fourneaux malgré la mobilisation des salariés et de l’État."],
+["Qu’est-ce que la désindustrialisation ?","Le recul de l’industrie dans un territoire","La construction de nouvelles usines","Le passage à l’agriculture biologique","La création de technopôles","Fermetures d’usines et pertes d’emplois, comme en Lorraine et dans le Nord."],
+["Comment appelle-t-on un ancien site industriel abandonné ?","Une friche industrielle","Un technopôle","Une zone industrialo-portuaire","Un parc national","Certaines deviennent un patrimoine : musée des mines, haut-fourneau U4."],
+["Qu’est-ce que la reconversion ?","Le changement d’activité d’un territoire ou d’une personne","La fermeture d’une usine","Le retour à l’agriculture","L’exportation de produits","Les collectivités locales aident à la reconversion des anciens sites."],
+["D’où vient l’acier brut transformé à Florange ?","De Dunkerque, au bord de la mer","De Chine","Du Brésil","De la mine de Florange","Florange produit aujourd’hui des aciers de qualité pour l’automobile et l’emballage, avec plus de 2 200 salariés."],
+["Lequel de ces lieux est une zone industrialo-portuaire (ZIP) ?","Dunkerque","Grenoble","Toulouse","Florange","Une ZIP est un espace industriel aménagé autour d’un grand port, comme Le Havre ou Marseille-Fos."],
+["Laquelle de ces villes est un technopôle ?","Toulouse","Dunkerque","Florange","Steenvoorde","Un technopôle rassemble entreprises de haute technologie, centres de recherche et universités. Grenoble en est un autre."],
+["De quel ensemble la France est-elle la 1re puissance agricole ?","De l’Union européenne","Du monde","De l’Afrique","De l’Asie","Les grandes cultures dominent le Bassin parisien. Des labels de qualité (AOP, Label rouge, bio) aident à résister à la concurrence."],
+["Quelle part des emplois les services représentent-ils ?","Plus des trois quarts","Environ un quart","Environ la moitié","Moins de 10 %","Ils se concentrent dans les métropoles, surtout à Paris, avec le quartier d’affaires de La Défense."],
+["Qu’est-ce que les aménités ?","Ce qui rend un espace agréable : paysage, climat, culture","Les usines d’un territoire","Les taxes payées par les entreprises","Les routes et autoroutes","Paris, les littoraux et les montagnes attirent les touristes : la France est la 1re destination touristique mondiale."]
+],
+"3G3":[
+["Qu’est-ce qu’un espace de faible densité ?","Un espace qui compte moins de 30 habitants par km²","Un espace sans aucun habitant","Un espace de plus de 120 habitants par km²","Une ville moyenne","Exemples étudiés : le Périgord, la Vanoise, le Cantal."],
+["Comment appelle-t-on la large bande d’espaces peu peuplés qui traverse la France ?","La diagonale des faibles densités","La mégalopole européenne","La couronne périurbaine","La Sun Belt","Elle va des Ardennes aux Pyrénées."],
+["88 % des communes françaises sont rurales. Quelle part des Français y vit ?","Un tiers","Les trois quarts","La moitié","Presque tous","Source : Insee, 2021."],
+["Qu’est-ce qu’une contrainte ?","Une difficulté naturelle (relief, pentes, climat) qui gêne l’installation des hommes","Une loi qui interdit de construire","Un atout touristique","Une aide de l’État","C’est pourquoi les montagnes (Alpes, Pyrénées, Massif central, Jura, Vosges) sont souvent peu peuplées."],
+["Qu’est-ce que l’enclavement ?","La situation d’un territoire isolé, difficile d’accès","L’arrivée de nouveaux habitants","La construction d’une autoroute","Un conflit entre voisins","Le désenclavement consiste à faire sortir un territoire de son isolement."],
+["Quelle autoroute a désenclavé le Cantal ?","L’A75","L’A25","L’A1","L’A16","L’A25 dessert Steenvoorde, dans le Nord."],
+["Comment appelle-t-on un territoire qui perd ses habitants et ses activités ?","La déprise rurale","La périurbanisation","La métropolisation","La littoralisation","Le Cantal perd des habitants depuis 1850. On parle aussi de désertification rurale."],
+["Qu’est-ce qu’un désert médical ?","Un territoire où il manque des médecins","Une région où il pleut peu","Un hôpital fermé","Une zone sans route","En Dordogne, la population est vieillissante et manque de médecins."],
+["Que construisent les communes pour attirer des médecins ?","Des maisons de santé (pôles médicaux)","Des stations de ski","Des autoroutes","Des centres commerciaux","Depuis 2024, l’État aide aussi les médecins qui s’installent dans les communes classées France Ruralités Revitalisation."],
+["Qu’est-ce qu’une zone blanche ?","Une zone sans réseau mobile ni Internet","Une zone couverte de neige","Un parc naturel","Une zone sans habitants","L’État et les collectivités financent la fibre : en 2026, 95 % des locaux peuvent y être raccordés."],
+["Comment appelle-t-on les habitants des villes qui s’installent à la campagne ?","Les néo-ruraux","Les frontaliers","Les saisonniers","Les migrants pendulaires","Ils redonnent vie à certains villages, par exemple dans le Périgord."],
+["Qu’est-ce que le tourisme vert ?","Un tourisme qui fait découvrir la nature en respectant l’environnement","Le tourisme dans les grandes villes","Le tourisme sur les plages","Le tourisme d’affaires","C’est un atout du Périgord et du Cantal."],
+["Que garantit un label comme AOC ou AOP ?","L’origine et la qualité d’un produit du terroir","Un prix très bas","Une production industrielle","Une vente à l’étranger seulement","Exemples : le vin de Bergerac (Périgord), le fromage Cantal."],
+["Quel parc national des Alpes, créé en 1963, avons-nous étudié ?","La Vanoise","Les Cévennes","Les Pyrénées","Le Mercantour","Un parc national protège une nature exceptionnelle ; son cœur est très protégé."],
+["Qu’est-ce qu’un conflit d’usage ?","Un conflit entre acteurs qui veulent utiliser le même espace","Une guerre entre deux pays","Une grève","Un désaccord entre deux communes sur un nom","En Vanoise, stations de ski, élevage et parc national partagent le même espace."],
+["Comment la Beauce produit-elle beaucoup avec peu d’agriculteurs ?","Grâce à une agriculture productiviste et mécanisée","Grâce au tourisme","Grâce aux néo-ruraux","Grâce aux stations de ski","Une faible densité n’empêche pas une forte activité : les espaces de faible densité ne sont pas « vides »."],
+["Que propose un « territoire zéro chômeur », comme à Mauléon ?","Un emploi en CDI aux chômeurs de longue durée","Une aide pour partir en ville","Des vacances gratuites","Une formation à l’étranger","Une entreprise solidaire crée des services utiles au village : dépôt de pain, laverie, espaces verts."],
+["Qui agit pour redynamiser les espaces de faible densité ?","L’État, les collectivités, des associations et des entreprises","Seulement l’Union européenne","Seulement les touristes","Personne","Redynamiser, c’est attirer des habitants, des emplois et des services."]
+],
+"3EMC1":[
+["Qu’est-ce que la Constitution ?","Le texte qui organise les pouvoirs et garantit les droits et libertés","Le règlement intérieur de l’Assemblée","Une loi votée chaque année","Un traité européen","C’est la « loi des lois »."],
+["En quelle année la Constitution de la Ve République est-elle adoptée par le peuple ?","1958","1789","1905","1992","Elle est adoptée par référendum."],
+["Selon la Constitution, la France est une République…","Indivisible, laïque, démocratique et sociale","Libre, égale, fraternelle et laïque","Fédérale, laïque, démocratique et sociale","Indivisible, religieuse, démocratique et sociale","Ce sont les quatre caractères de la République."],
+["Quelle est la devise de la République ?","Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Unité, Laïcité, Solidarité","Paix, Justice, Liberté","« Travail, Famille, Patrie » était la devise du régime de Vichy."],
+["Pour combien de temps le président de la République est-il élu ?","5 ans, et 2 mandats de suite au maximum","7 ans, sans limite","5 ans, sans limite","4 ans, et 2 mandats au maximum","Le pouvoir appartient au peuple : un président ne peut pas rester au pouvoir à vie."],
+["Que signifie la souveraineté nationale ?","Le pouvoir appartient au peuple, qui l’exerce par ses élus et par référendum","Le pouvoir appartient au président","Le pouvoir appartient à l’Union européenne","Le pouvoir appartient aux juges","Le référendum permet au peuple de décider directement."],
+["Dans la hiérarchie des normes, quelle règle est tout en haut ?","La Constitution","La loi","Le décret","Le règlement intérieur du collège","Chaque règle doit respecter celles du dessus : règlement intérieur < décrets < lois < Constitution."],
+["Qu’est-ce que l’État de droit ?","Tout le monde, y compris l’État, doit respecter le droit, sous le contrôle de juges","L’État peut faire ce qu’il veut","Chacun peut se faire justice soi-même","Seuls les citoyens doivent respecter les lois","Face à une injustice, on s’adresse à un adulte ou à la justice (au collège : le 3018)."],
+["Qu’est-ce que la séparation des pouvoirs ?","Faire les lois, les appliquer et juger sont confiés à des institutions différentes","Le président a tous les pouvoirs","Les pouvoirs sont partagés entre les régions","Le Parlement juge les citoyens","« Le pouvoir arrête le pouvoir » : cela protège nos libertés."],
+["Qui exerce le pouvoir exécutif ?","Le président de la République et le Gouvernement","Le Parlement","Le Conseil constitutionnel","Les juges","Le Gouvernement, dirigé par le Premier ministre, conduit la politique de la Nation et propose des lois."],
+["Qui vote la loi ?","Le Parlement : l’Assemblée nationale et le Sénat","Le président de la République","Le Conseil constitutionnel","Le Premier ministre","C’est le pouvoir législatif. Le Parlement contrôle aussi le Gouvernement."],
+["Qui nomme le Premier ministre ?","Le président de la République","L’Assemblée nationale","Le Sénat","Le peuple, par un vote","Le président peut aussi dissoudre l’Assemblée nationale."],
+["Qu’est-ce qu’une motion de censure ?","Un vote des députés qui oblige le Gouvernement à démissionner","Une décision du président qui renvoie les députés","Une loi interdisant un journal","Un recours devant un juge","Elle permet au Parlement de contrôler le Gouvernement."],
+["Qu’est-ce que la dissolution ?","Une décision du président qui met fin au mandat des députés et provoque de nouvelles élections","Le départ du Gouvernement","La suppression d’une loi","La fin d’un parti politique","C’est l’un des pouvoirs du président."],
+["Quel est le rôle du Conseil constitutionnel ?","Vérifier que les lois respectent la Constitution","Voter les lois","Nommer les ministres","Juger les crimes","Il compte 9 membres."],
+["Que permet la QPC depuis 2010 ?","À un citoyen qui a un procès de demander si une loi respecte ses droits","De voter une loi par Internet","De renverser le Gouvernement","D’élire le président","QPC : question prioritaire de constitutionnalité."],
+["Qu’est-ce qu’un amendement ?","Une proposition de modification d’un texte de loi pendant le débat","Une amende","Le vote final d’une loi","Un référendum","Les amendements peuvent venir des députés, des sénateurs ou du Gouvernement."],
+["Qu’est-ce que la navette parlementaire ?","Les allers-retours d’un texte entre l’Assemblée nationale et le Sénat","Le transport des députés","Le vote du président","Un débat télévisé","Elle continue jusqu’à ce que les deux assemblées adoptent un texte identique."],
+["Qui promulgue la loi ?","Le président de la République","Le Sénat","Le Conseil constitutionnel","Le maire","Promulguer, c’est signer la loi pour qu’elle s’applique. La loi Veil est promulguée en 1975."],
+["Qu’est-ce que le pluralisme ?","L’existence et l’expression libre d’opinions différentes","Le fait qu’un seul parti existe","Le vote obligatoire","La majorité absolue","Dans l’hémicycle, les élus débattent librement : c’est la base de la démocratie."],
+["Quelle liberté est inscrite dans la Constitution le 8 mars 2024 ?","La liberté de recourir à l’IVG","Le droit de vote à 16 ans","La liberté de la presse","Le droit de grève","Elle est ainsi mieux protégée. Pour réviser la Constitution, il faut l’accord des deux assemblées, puis un référendum ou les 3/5 du Congrès."],
+["En quelle année la loi de séparation des Églises et de l’État est-elle votée ?","1905","1789","1958","1975","La République ne reconnaît et ne finance aucun culte."],
+["Qu’est-ce que la laïcité ?","L’État est neutre et séparé des religions, et chacun est libre de croire ou de ne pas croire","Les religions sont interdites","L’État choisit une religion officielle","Seuls les croyants peuvent voter","La République laïque respecte toutes les croyances."],
+["Qui doit rester neutre en matière de religion ?","L’État, les mairies et leurs agents","Tous les citoyens dans la rue","Les élèves dans leur vie privée","Les associations religieuses","C’est l’État qui est neutre, pas les citoyens : chacun garde sa liberté de conscience."],
+["Une crèche de Noël peut-elle être installée dans une mairie ?","Seulement si elle a un caractère culturel ou festif","Oui, toujours","Non, jamais","Seulement si le maire est croyant","C’est la règle fixée par le Conseil d’État ; en cas de conflit, le juge applique le droit."],
+["Qui propose les lois européennes ?","La Commission européenne","Le Parlement européen","La CEDH","Le président français","Elles sont votées par le Parlement européen, élu par les citoyens, et par le Conseil de l’UE (les ministres). L’UE compte 27 États."],
+["Depuis quel traité tout Français est-il aussi citoyen européen ?","Le traité de Maastricht (1992)","Le traité de Versailles (1919)","Les traités de Rome (1957)","La Constitution de 1958","Il peut vivre, étudier et travailler librement dans l’UE, et voter aux élections municipales et européennes du pays où il habite."],
+["Où siège la Cour européenne des droits de l’homme (CEDH) ?","À Strasbourg","À Bruxelles","À Paris","À Luxembourg","Elle dépend du Conseil de l’Europe (46 États), différent de l’UE. Toute personne peut la saisir, même contre son propre pays."]
+],
+"3H4":[
+["Quel jour la France signe-t-elle l’armistice avec l’Allemagne ?","22 juin 1940","18 juin 1940","10 juillet 1940","11 novembre 1918","La France est coupée en deux par une ligne de démarcation : zone occupée au nord, zone libre au sud."],
+["Quel jour le général de Gaulle lance-t-il son appel depuis Londres ?","18 juin 1940","22 juin 1940","10 juillet 1940","25 août 1944","Sur la BBC, il appelle les Français à refuser la défaite et à continuer le combat."],
+["Qui dirige le régime de Vichy ?","Philippe Pétain","Charles de Gaulle","Léon Blum","Jean Moulin","Le maréchal Pétain reçoit les pleins pouvoirs le 10 juillet 1940 et met fin à la IIIe République."],
+["Pendant quelle période le régime de Vichy dirige-t-il la France ?","1940-1944","1939-1945","1942-1945","1936-1940","Le régime tombe à la Libération, en 1944."],
+["Quelle est la devise du régime de Vichy ?","Travail, Famille, Patrie","Liberté, Égalité, Fraternité","Un peuple, un Reich, un chef","Unité, Ordre, Paix","Elle remplace la devise républicaine : c’est la « Révolution nationale »."],
+["Comment appelle-t-on la politique de coopération du régime de Vichy avec l’occupant allemand ?","La collaboration","La Résistance","La Libération","L’armistice","Vichy adopte des lois antisémites et participe à la déportation des Juifs."],
+["Que se passe-t-il au Vél d’Hiv, à Paris, en juillet 1942 ?","La police française arrête plus de 13 000 Juifs","Les Parisiens fêtent la Libération","De Gaulle forme un gouvernement","Les Allemands quittent Paris","Hommes, femmes et enfants sont ensuite déportés vers Auschwitz."],
+["Qui unifie la Résistance intérieure en créant le Conseil national de la Résistance en 1943 ?","Jean Moulin","Philippe Pétain","Pierre Laval","Léon Blum","Envoyé par de Gaulle, Jean Moulin est arrêté en juin 1943 et meurt après avoir été torturé."],
+["Quel jour Paris est-il libéré ?","25 août 1944","6 juin 1944","8 mai 1945","18 juin 1940","Résistants et soldats de la 2e DB du général Leclerc libèrent la capitale."]
+],
+"3H5":[
+["Comment appelle-t-on le processus par lequel une colonie devient un État indépendant ?","La décolonisation","La mondialisation","La colonisation","La métropolisation","Elle se fait par la négociation ou par la guerre, surtout entre 1945 et les années 1960."],
+["En quelle année l’Inde obtient-elle son indépendance ?","1947","1945","1954","1962","L’indépendance s’accompagne de la partition entre l’Inde et le Pakistan."],
+["Qui mène une lutte non violente pour l’indépendance de l’Inde ?","Gandhi","Hô Chi Minh","Nasser","Nelson Mandela","Boycott, désobéissance civile, marches : Gandhi refuse la violence contre les Britanniques."],
+["Quelle défaite française de 1954 met fin à la guerre d’Indochine ?","Dien Bien Phu","Verdun","Sedan","Alger","Le Vietnam, le Laos et le Cambodge deviennent indépendants."],
+["Quelles sont les dates de la guerre d’Algérie ?","1954-1962","1945-1954","1956-1962","1958-1968","Après huit ans de guerre, l’Algérie devient indépendante en 1962."],
+["Quels accords mettent fin à la guerre d’Algérie en 1962 ?","Les accords d’Évian","Les accords de Munich","Les traités de Rome","Le traité de Versailles","Ils sont approuvés par référendum. Près d’un million de pieds-noirs quittent alors l’Algérie."],
+["Qui se réunit à la conférence de Bandung en 1955 ?","Des pays d’Asie et d’Afrique décolonisés","Les membres de l’OTAN","Les pays du pacte de Varsovie","Les fondateurs de la CEE","Ils condamnent le colonialisme et refusent de choisir entre les deux blocs."],
+["Comment appelle-t-on les pays pauvres, souvent décolonisés, qui veulent rester hors des deux blocs ?","Le Tiers-Monde","Le bloc de l’Est","Le monde libre","Les pays émergents","L’expression apparaît en 1952. Ces pays forment ensuite le mouvement des non-alignés."]
+],
+"3H6":[
+["En quelle année l’ONU est-elle créée ?","1945","1919","1949","1957","La charte des Nations unies est signée à San Francisco en juin 1945 pour maintenir la paix dans le monde."],
+["Quelles puissances s’opposent pendant la guerre froide ?","Les États-Unis et l’URSS","La France et l’Allemagne","La Chine et le Japon","Le Royaume-Uni et l’Inde","Deux superpuissances aux modèles opposés s’affrontent, sans jamais se faire la guerre directement."],
+["Comment Churchill appelle-t-il en 1946 la frontière qui coupe l’Europe en deux ?","Le rideau de fer","Le mur de Berlin","La ligne de démarcation","La ligne Maginot","À l’est de cette frontière, les pays passent sous contrôle soviétique."],
+["En quelle année commence la guerre froide ?","1947","1945","1950","1961","En 1947, la doctrine Truman et la doctrine Jdanov officialisent la division du monde en deux blocs."],
+["Que se passe-t-il à Berlin en 1948-1949 ?","Les Soviétiques bloquent l’accès à Berlin-Ouest","Le mur est construit","Le mur tombe","L’Allemagne est réunifiée","Les Américains ravitaillent la ville par un pont aérien. Le blocus est levé en mai 1949."],
+["Quelle alliance militaire est créée en 1949 autour des États-Unis ?","L’OTAN","Le pacte de Varsovie","L’ONU","La CEE","Le bloc de l’Est répond en 1955 avec le pacte de Varsovie."],
+["Pendant quelle période le mur de Berlin coupe-t-il la ville en deux ?","1961-1989","1949-1991","1953-1989","1961-1991","La RDA le construit en août 1961 pour empêcher ses habitants de fuir à l’Ouest."],
+["En quelle année la crise de Cuba fait-elle craindre une guerre nucléaire ?","1962","1948","1956","1973","Les États-Unis découvrent des missiles soviétiques à Cuba. Après treize jours de tension, l’URSS les retire."],
+["Quel jour le mur de Berlin tombe-t-il ?","9 novembre 1989","13 août 1961","3 octobre 1990","25 décembre 1991","Le 13 août 1961 est le début de sa construction, le 3 octobre 1990 la réunification allemande."],
+["En quelle année l’URSS disparaît-elle ?","1991","1989","1985","1993","En décembre 1991, l’URSS éclate en quinze États indépendants : c’est la fin de la guerre froide."]
+],
+"3H7":[
+["Quels hommes sont considérés comme des « pères de l’Europe » ?","Jean Monnet et Robert Schuman","De Gaulle et Churchill","Mitterrand et Kohl","Staline et Truman","En 1950, la déclaration Schuman propose de mettre en commun le charbon et l’acier."],
+["Quelle communauté six pays créent-ils en 1951 ?","La CECA (charbon et acier)","La CEE","L’OTAN","L’ONU","Mettre en commun les industries de guerre doit rendre un nouveau conflit impossible."],
+["En quelle année les traités de Rome créent-ils la CEE ?","1957","1951","1992","1949","La Communauté économique européenne crée un marché commun entre les six pays."],
+["Lequel de ces pays fait partie des six fondateurs de la CEE ?","L’Italie","Le Royaume-Uni","L’Espagne","Le Danemark","Les six : France, RFA, Italie, Belgique, Pays-Bas, Luxembourg. Le Royaume-Uni et le Danemark entrent en 1973, l’Espagne en 1986."],
+["Depuis quand les citoyens élisent-ils les députés européens au suffrage universel direct ?","1979","1957","1992","2002","Simone Veil devient la première présidente du Parlement européen élu."],
+["En quelle année le traité de Maastricht crée-t-il l’Union européenne ?","1992","1957","2002","1986","Il crée aussi la citoyenneté européenne et prévoit une monnaie unique."],
+["En quelle année l’euro arrive-t-il en pièces et en billets ?","2002","1999","1992","2007","L’euro existe pour les banques dès 1999 et arrive dans les porte-monnaie le 1er janvier 2002."],
+["Quel pays a quitté l’Union européenne en 2020 ?","Le Royaume-Uni","La Suisse","La Norvège","L’Irlande","Le Brexit avait été voté par référendum en 2016. La Suisse et la Norvège n’ont jamais été membres."]
+],
+"3H8":[
+["Comment appelle-t-on un monde où plusieurs puissances se partagent l’influence ?","Un monde multipolaire","Un monde bipolaire","Un monde unipolaire","Un monde colonial","Après 1989, les États-Unis dominent, puis la Chine, la Russie ou l’UE affirment leur puissance."],
+["Comment qualifie-t-on souvent les États-Unis dans les années 1990 ?","Une hyperpuissance","Une puissance émergente","Un pays du Tiers-Monde","Une puissance coloniale","Après la disparition de l’URSS, ils sont la seule superpuissance."],
+["Où se déroulent des guerres en Europe dans les années 1990 ?","En ex-Yougoslavie","En Scandinavie","Au Portugal","En Suisse","La Yougoslavie éclate ; les guerres en Croatie, en Bosnie puis au Kosovo font des dizaines de milliers de morts."],
+["Dans quel pays un génocide frappe-t-il les Tutsi en 1994 ?","Le Rwanda","L’Algérie","Le Cambodge","Le Kenya","Environ 800 000 personnes sont massacrées en trois mois."],
+["Quel pays est frappé par les attentats du 11 septembre 2001 ?","Les États-Unis","Le Royaume-Uni","La France","L’Espagne","New York et Washington sont visées ; près de 3 000 personnes sont tuées."],
+["Quel groupe terroriste commet les attentats du 11 septembre 2001 ?","Al-Qaïda","L’OTAN","Le Hezbollah","L’ETA","Les États-Unis interviennent ensuite en Afghanistan, où se cachent ses chefs."],
+["En quelle année les États-Unis envahissent-ils l’Irak ?","2003","1991","2001","2011","En 1991, la guerre du Golfe chasse l’Irak du Koweït ; en 2003, l’invasion renverse Saddam Hussein."],
+["Quel pays la Russie envahit-elle en février 2022 ?","L’Ukraine","La Géorgie","La Pologne","La Finlande","La Russie avait déjà annexé la Crimée en 2014. La guerre en Ukraine est la plus grave en Europe depuis 1945."]
+],
+"3H9":[
+["Qui dirige le Gouvernement provisoire de la République française à la Libération ?","Charles de Gaulle","Philippe Pétain","Léon Blum","René Coty","Le GPRF rétablit la République et prépare les réformes."],
+["D’où vient le projet de réformes appliqué à la Libération ?","Du programme du Conseil national de la Résistance","Du régime de Vichy","Du traité de Versailles","Du plan Marshall","Adopté en mars 1944, il prévoit démocratie, Sécurité sociale et nationalisations."],
+["En quelle année les Françaises obtiennent-elles le droit de vote ?","1944","1936","1958","1918","Une ordonnance du 21 avril 1944 leur donne le droit de vote ; elles votent pour la première fois en 1945."],
+["En quelle année la Sécurité sociale est-elle créée ?","1945","1936","1958","1968","Elle protège contre la maladie, la vieillesse et les accidents du travail."],
+["Qu’est-ce qu’une nationalisation ?","Le passage d’une entreprise privée sous le contrôle de l’État","La vente d’une entreprise publique","L’obtention de la nationalité française","La fermeture d’une usine","Renault en 1945, puis l’électricité et le gaz (EDF et GDF) en 1946."],
+["Quelle République est fondée en 1946 ?","La IVe République","La IIIe République","La Ve République","La IIe République","Sa constitution donne beaucoup de pouvoir au Parlement, et les gouvernements y sont instables."],
+["Que garantit le préambule de la Constitution de 1946 ?","Des droits sociaux, comme le droit de grève","Le droit de vote à 18 ans","L’élection du président au suffrage direct","La laïcité de l’école","Il garantit aussi l’égalité entre femmes et hommes et le droit à la santé."]
+],
+"3H10":[
+["En quelle année la Ve République est-elle fondée ?","1958","1946","1962","1968","En pleine guerre d’Algérie, de Gaulle revient au pouvoir. La nouvelle constitution est adoptée par référendum en septembre 1958."],
+["Qui est le premier président de la Ve République ?","Charles de Gaulle","Georges Pompidou","René Coty","Vincent Auriol","René Coty et Vincent Auriol sont les deux présidents de la IVe République."],
+["Que renforce la constitution de 1958 ?","Le pouvoir exécutif, surtout celui du président","Le pouvoir du Parlement","Le pouvoir des juges","Le pouvoir des régions","Le président peut notamment dissoudre l’Assemblée nationale et recourir au référendum."],
+["Comment le Premier ministre est-il désigné ?","Il est nommé par le président","Il est élu par les citoyens","Il est élu par le Sénat","Il est désigné par les régions","Il dirige le gouvernement, qui est responsable devant l’Assemblée nationale."],
+["En quelle année un référendum décide-t-il l’élection du président au suffrage universel direct ?","1962","1958","1965","1969","La première élection présidentielle au suffrage universel direct a lieu en 1965."],
+["En quelle année de Gaulle quitte-t-il le pouvoir, après l’échec d’un référendum ?","1969","1968","1965","1974","Georges Pompidou lui succède."],
+["Quel événement marque l’alternance politique de 1981 ?","L’élection de François Mitterrand","L’élection de Charles de Gaulle","L’élection de Jacques Chirac","L’élection de Valéry Giscard d’Estaing","Pour la première fois sous la Ve République, la gauche accède à la présidence."],
+["En quelle année la peine de mort est-elle abolie en France ?","1981","1975","1958","1992","Le garde des Sceaux Robert Badinter fait voter l’abolition."],
+["Qu’est-ce qu’une cohabitation ?","Un président et un Premier ministre de camps politiques opposés","Deux présidents qui gouvernent ensemble","Un gouvernement d’union nationale","Un Premier ministre qui est aussi maire de Paris","La première a lieu de 1986 à 1988 entre François Mitterrand et Jacques Chirac."]
+],
+"3H11":[
+["Comment appelle-t-on la période de forte croissance de 1945 à 1975 ?","Les Trente Glorieuses","Les Années folles","La Belle Époque","La Grande Dépression","Plein emploi, hausse du niveau de vie et baby-boom : la société française change très vite."],
+["Qu’est-ce que la société de consommation ?","Une société où l’achat de biens comme la voiture ou la télévision se généralise","Une société où l’on manque de tout","Une société qui vit de l’agriculture","Une société sans publicité","Supermarchés, électroménager et publicité transforment la vie quotidienne."],
+["En quelle année les femmes mariées peuvent-elles travailler et ouvrir un compte bancaire sans l’accord de leur mari ?","1965","1944","1975","1981","La loi du 13 juillet 1965 réforme les régimes matrimoniaux."],
+["En quelle année la loi Neuwirth autorise-t-elle la contraception ?","1967","1975","1944","1981","La pilule contraceptive est autorisée, ce qui donne aux femmes plus de liberté."],
+["Que se passe-t-il en France en mai 1968 ?","Une révolte étudiante suivie d’une grève générale","Le droit de vote des femmes","La fin de la guerre d’Algérie","La création de la Ve République","La jeunesse conteste l’autorité et la société traditionnelle. Les accords de Grenelle augmentent les salaires."],
+["Quel mouvement féministe apparaît en France en 1970 ?","Le MLF (Mouvement de libération des femmes)","Le CNR","Le Front populaire","L’OTAN","Il lutte notamment pour le droit à l’avortement."],
+["En quelle année la majorité passe-t-elle de 21 à 18 ans ?","1974","1968","1981","1958","Décidée au début de la présidence de Valéry Giscard d’Estaing, elle permet aux jeunes de voter dès 18 ans."],
+["En quelle année la loi Veil dépénalise-t-elle l’IVG ?","1975","1967","1981","1968","Simone Veil, ministre de la Santé, défend la loi devant les députés."]
+],
+"3G4":[
+["Qu’est-ce qu’aménager le territoire ?","Agir sur un territoire pour l’organiser et réduire les inégalités","Construire uniquement des routes","Interdire toute activité humaine","Augmenter la population des villes","L’aménagement cherche aussi à rendre les territoires plus attractifs et plus durables."],
+["Quel acteur pilote l’aménagement à l’échelle nationale ?","L’État","Le maire","Le conseil départemental","L’ONU","Il décide des grands équipements : autoroutes, LGV, aéroports."],
+["Combien la France métropolitaine compte-t-elle de régions depuis 2016 ?","13","22","18","27","Avec les 5 régions d’outre-mer, la France compte 18 régions."],
+["Quel acteur décide de l’aménagement à l’échelle de la région ?","Le conseil régional","Le maire","Le Conseil constitutionnel","L’Assemblée nationale","Les régions gèrent par exemple les lycées et les TER."],
+["Comment appelle-t-on le regroupement de communes pour gérer ensemble les transports, les déchets ou l’eau ?","L’intercommunalité","La région","Le département","La métropolisation","Exemple : la Métropole européenne de Lille regroupe 95 communes."],
+["À quoi sert une ligne à grande vitesse (LGV) ?","Relier rapidement les grandes villes entre elles","Desservir toutes les petites communes","Transporter uniquement des marchandises","Remplacer les lignes de métro","Elle rapproche les métropoles, mais les territoires traversés sans gare en profitent peu."],
+["Que cherche la politique de la ville ?","Améliorer la vie dans les quartiers en difficulté","Construire de nouvelles autoroutes","Agrandir les centres-villes","Supprimer les banlieues","Rénovation des logements, transports, écoles, emploi : elle vise les quartiers prioritaires."],
+["Quel fonds européen aide les régions en difficulté ?","Le FEDER","La PAC","Frontex","La BCE","Le Fonds européen de développement régional finance des routes, des équipements et des projets innovants."]
+],
+"3G5":[
+["Lequel de ces territoires est un DROM (département et région d’outre-mer) ?","La Réunion","La Polynésie française","La Nouvelle-Calédonie","Saint-Pierre-et-Miquelon","Les cinq DROM : Guadeloupe, Martinique, Guyane, La Réunion et Mayotte."],
+["Quel est le département français le plus récent ?","Mayotte","La Guyane","La Réunion","La Martinique","Mayotte devient un département en 2011."],
+["Dans quel océan se trouvent La Réunion et Mayotte ?","L’océan Indien","L’océan Atlantique","L’océan Pacifique","L’océan Arctique","La Guadeloupe et la Martinique sont dans la mer des Caraïbes, la Guyane en Amérique du Sud."],
+["Comment l’Union européenne appelle-t-elle les DROM ?","Des régions ultrapériphériques (RUP)","Des pays associés","Des territoires indépendants","Des régions frontalières","Ils font partie de l’UE et reçoivent des aides spécifiques."],
+["Comment appelle-t-on la situation d’un territoire entouré par la mer ?","L’insularité","La littoralisation","La périurbanisation","La continentalité","Elle rend les transports et les produits importés plus chers."],
+["Quelle difficulté touche de nombreux territoires ultramarins ?","L’éloignement et un chômage élevé","Le froid extrême","L’absence totale de tourisme","Une population trop âgée partout","Ils ont aussi des atouts : biodiversité, tourisme, ZEE, base spatiale."],
+["Quel est le rang de la France pour la surface de sa zone économique exclusive (ZEE) ?","2e au monde","1re au monde","10e au monde","20e au monde","Grâce à ses territoires ultramarins, elle a plus de 10 millions de km² de ZEE, juste derrière les États-Unis."],
+["Où se trouve le centre spatial de Kourou ?","En Guyane","En Martinique","À La Réunion","À Mayotte","Sa position proche de l’équateur facilite le lancement des fusées Ariane."]
+],
+"3G6":[
+["Combien d’États sont membres de l’Union européenne ?","27","28","25","30","Le Royaume-Uni a quitté l’UE le 31 janvier 2020 (Brexit)."],
+["Que permet l’espace Schengen ?","Circuler sans contrôle aux frontières entre les pays membres","Payer avec la même monnaie","Voter aux élections européennes","Voyager sans passeport dans le monde entier","Tous les pays de l’UE n’en font pas partie, et des pays hors UE comme la Suisse ou la Norvège y participent."],
+["Quelle agence surveille les frontières extérieures de l’UE ?","Frontex","Erasmus+","La BCE","L’OTAN","Elle aide les États dont les frontières sont aussi celles de l’UE."],
+["Dans quelle ville siège le Parlement européen pour ses sessions plénières ?","Strasbourg","Bruxelles","Luxembourg","Francfort","Les députés travaillent aussi à Bruxelles."],
+["Quelle institution gère l’euro ?","La Banque centrale européenne","Le Parlement européen","Le Conseil de l’Europe","L’ONU","Elle siège à Francfort, en Allemagne."],
+["Comment appelle-t-on l’espace le plus riche et le plus peuplé d’Europe, de Londres à Milan ?","La mégalopole européenne","La façade atlantique","L’arc alpin","L’Europe du Nord","Elle concentre grandes villes, industries, ports et axes de transport. Le Nord de la France en fait partie."],
+["Que signifie le sigle PAC ?","Politique agricole commune","Pacte d’alliance continentale","Plan d’aide aux citoyens","Programme d’action climatique","Créée en 1962, c’est l’une des plus anciennes politiques européennes. La France en est la première bénéficiaire."],
+["Quel programme permet aux jeunes d’étudier dans un autre pays européen ?","Erasmus+","Schengen","Frontex","Le FEDER","Il contribue à créer un sentiment d’appartenance européenne."]
+],
+"3G7":[
+["Combien de membres permanents compte le Conseil de sécurité de l’ONU ?","5","3","10","15","États-Unis, Russie, Chine, Royaume-Uni et France. Chacun a un droit de veto."],
+["Quel moyen militaire place la France parmi les grandes puissances ?","La dissuasion nucléaire","Le service militaire obligatoire","La plus grande armée du monde","L’absence de bases à l’étranger","Elle a aussi des bases militaires et intervient dans des opérations extérieures."],
+["Dans quel domaine la France est-elle le premier pays au monde ?","Le nombre de touristes étrangers","La production de pétrole","Le nombre d’habitants","La superficie","Elle accueille environ 100 millions de touristes internationaux par an."],
+["Quelle organisation rassemble les pays qui ont le français en partage ?","L’Organisation internationale de la Francophonie","L’OTAN","L’Union européenne","L’OMC","La langue française est un outil de l’influence de la France dans le monde."],
+["Combien de personnes parlent français dans le monde ?","Environ 320 millions","Environ 30 millions","Environ 1 milliard","Environ 3 milliards","Une grande partie vit en Afrique, où le nombre de francophones augmente."],
+["Comment appelle-t-on la capacité d’un pays à influencer les autres par sa culture et sa langue ?","Le soft power (puissance douce)","Le hard power","La dissuasion nucléaire","Le protectionnisme","La France combine les deux : influence culturelle et puissance militaire."],
+["Quelle place l’Union européenne occupe-t-elle dans le commerce mondial ?","L’une des premières puissances commerciales","Un acteur sans importance","La dernière des grandes régions","Une région fermée aux échanges","Elle pèse moins sur le plan militaire et diplomatique, où ses États ne parlent pas toujours d’une seule voix."]
+],
+"3EMC3":[
+["À partir de quel âge peut-on voter en France ?","18 ans","16 ans","21 ans","15 ans","Il faut aussi être de nationalité française et inscrit sur les listes électorales."],
+["Le vote est-il obligatoire en France ?","Non","Oui, sous peine d’amende","Oui, seulement pour l’élection présidentielle","Oui, à partir de 25 ans","Voter est un droit et un devoir civique, mais pas une obligation légale."],
+["Quelle élection désigne les députés ?","Les élections législatives","Les élections municipales","Les élections sénatoriales","Les élections européennes","Les députés siègent à l’Assemblée nationale pour 5 ans."],
+["Qui élit-on aux élections municipales ?","Le conseil municipal, qui élit ensuite le maire","Le maire directement","Les députés","Le président de la région","Les délibérations du conseil municipal sont publiques."],
+["À quel âge doit-on se faire recenser à la mairie ?","16 ans","15 ans","18 ans","21 ans","Le recensement est obligatoire pour les filles et les garçons. Il permet ensuite de participer à la JDC."],
+["Qu’est-ce que la JDC ?","La Journée défense et citoyenneté, obligatoire pour tous les jeunes","Un stage militaire de trois mois","Un examen pour entrer dans l’armée","Une fête nationale","Elle présente les enjeux de la défense et les différentes formes d’engagement."],
+["Qu’est-ce que le service civique ?","Un engagement volontaire au service de l’intérêt général","Un service militaire obligatoire","Un job d’été payé par l’État","Une formation pour devenir fonctionnaire","Il est ouvert aux 16-25 ans, pour une mission indemnisée de 6 à 12 mois."],
+["Quelle loi garantit la liberté d’association ?","La loi de 1901","La loi de 1905","La loi de 1936","La loi de 1958","Les associations permettent aux citoyens de s’engager ensemble pour une cause."],
+["Quelle liberté permet d’exprimer ses opinions dans la rue et de faire pression sur le gouvernement ?","La liberté de manifester","La liberté de conscience","Le droit de vote","Le droit de propriété","Elle s’exerce dans le respect de la loi et de l’ordre public."]
+]};
+const Q=[];for(const c in RAW)RAW[c].forEach((r,i)=>Q.push({id:c+"-"+(i+1),c,q:r[0],a:r[1],w:[r[2],r[3],r[4]],x:r[5]}));
+const KEY="objectif-brevet-hgemc-3e-seq",INT=[0,1,2,4,8,16],N=15,L="ABCD";
+const K=Object.keys(C).filter(k=>OPEN.includes(k));
+let P={},off=new Set(),fch=K[0],Z=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");P=s.p||{};if(Array.isArray(s.off))off=new Set(s.off)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({p:P,off:[...off]}))}catch(e){}};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+const st=q=>P[q.id];
+const pool=()=>Q.filter(q=>K.includes(q.c)&&!off.has(q.c));
+const dueOf=l=>{const t=today();return l.filter(q=>st(q)&&st(q).d<=t)};
+const days=n=>n<=1?"demain":"dans "+n+" jours";
+
+function boxes(){
+ const n=[0,0,0,0,0,0];for(const q of pool()){const s=st(q);n[s?s.b:0]++}
+ const m=Math.max(...n,1),cap=["jamais vues","revient demain","dans 2 jours","dans 4 jours","dans 8 jours","dans 16 jours"];
+ $("#boxes").innerHTML=n.map((v,i)=>`<div class="bx${i?"":" new"}"><div class="pile"><i style="height:${Math.round(v/m*100)}%"></i></div><b>${v}</b><span>${i?"Boîte "+i:"Nouvelles"}<br>${cap[i]}</span></div>`).join("");
+}
+function show(v){
+ for(const s of document.querySelectorAll("main section"))s.hidden=s.id!==v;
+ const t=v==="fiches"?"fiches":"home";
+ for(const b of document.querySelectorAll(".tab"))b.setAttribute("aria-selected",b.dataset.v===t);
+}
+function home(){
+ boxes();const p=pool(),d=dueOf(p).length,f=p.filter(q=>!st(q)).length;
+ const msg=!p.length?"Aucune séquence choisie.":d||f?`${d} à revoir aujourd’hui · ${f} nouvelle${f>1?"s":""}`:"Tout est à jour. Tu peux quand même t’entraîner sur les questions les moins sûres.";
+ const groups=["Histoire","Géographie","EMC"].map(g=>`<div class="grp"><h3>${g}</h3><div class="row">${K.filter(k=>C[k][0]===g).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${!off.has(k)}"><b>${k.slice(1)}</b> · ${C[k][1]}</button>`).join("")}</div></div>`).filter(x=>!x.includes('<div class="row"></div>')).join("");
+ const prog=K.map(k=>{const l=Q.filter(q=>q.c===k),a=l.filter(q=>st(q)&&st(q).b>=4).length,s=l.filter(q=>st(q)).length;
+  return `<div class="pr"><span><b>${k.slice(1)}</b> · ${C[k][1]}</span><div class="bar"><u style="width:${s/l.length*100}%"></u><i style="width:${a/l.length*100}%"></i></div><em>${a}/${l.length}</em></div>`}).join("");
+ $("#home").innerHTML=`<p class="lead">Session du jour</p><p class="muted">${msg}</p>
+ <div class="row" style="margin-top:14px">${p.length?`<button class="btn" id="go">Commencer (${Math.min(N,p.length)} questions)</button>`:`<span class="muted">Coche au moins une séquence ci-dessous.</span>`}</div>
+ <div class="chips"><div class="row"><span class="muted">Séquences vues en classe (tu peux en décocher) :</span><button class="chip" id="all">Tout cocher</button><button class="chip" id="none">Tout décocher</button></div>${groups}</div>
+ <h2 style="font-size:24px">Mes progrès</h2>
+ <div class="legend" style="margin-top:8px"><span>acquises (boîte 4 ou 5)</span><span class="s">déjà vues</span></div>
+ <div class="prog">${prog}</div>
+ <div class="row" style="margin-top:26px"><button class="btn alt" id="reset">Remettre à zéro</button></div><div id="cf"></div>`;
+ if(p.length)$("#go").onclick=()=>start(build(pool()));
+ for(const b of document.querySelectorAll("[data-c]"))b.onclick=()=>{const k=b.dataset.c;off.has(k)?off.delete(k):off.add(k);save();home()};
+ $("#all").onclick=()=>{off=new Set();save();home()};$("#none").onclick=()=>{off=new Set(K);save();home()};
+ $("#reset").onclick=()=>{$("#cf").innerHTML=`<div class="confirm"><span>Effacer toute la progression sur cet appareil ?</span><div class="row"><button class="btn warn" id="y">Oui, tout effacer</button><button class="btn alt" id="n">Annuler</button></div></div>`;
+  $("#y").onclick=()=>{P={};save();home()};$("#n").onclick=()=>{$("#cf").innerHTML=""}};
+}
+function build(l){
+ const t=today(),due=shuf(dueOf(l)).sort((a,b)=>st(a).b-st(b).b),fresh=shuf(l.filter(q=>!st(q)));
+ let out=due.slice(0,10);out=out.concat(fresh.slice(0,N-out.length));
+ if(out.length<N)out=out.concat(due.slice(10,10+N-out.length));
+ if(out.length<N){const rest=l.filter(q=>st(q)&&st(q).d>t).sort((a,b)=>st(a).b-st(b).b||st(a).d-st(b).d);out=out.concat(rest.slice(0,N-out.length))}
+ return shuf(out);
+}
+function start(list){if(!list.length)return;Z={queue:list.map(q=>({q,rep:false})),i:0,ok:0,n:list.length,errs:[]};show("quiz");ask()}
+function ask(){
+ const it=Z.queue[Z.i],q=it.q;Z.opts=shuf([q.a,...q.w]);Z.done=false;
+ $("#quiz").innerHTML=`<div class="qhead"><span>${q.c.slice(1)} · ${C[q.c][1]}</span><span>${it.rep?"Deuxième chance":"Question "+(Z.i+1)+" / "+Z.queue.length}</span></div>
+ <div class="track"><i style="width:${Z.i/Z.queue.length*100}%"></i></div>
+ <p class="qtext">${q.q}</p><div class="opts">${Z.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${L[k]}</kbd><span>${o}</span></button>`).join("")}</div><div id="fb"></div>
+ <div class="row" style="margin-top:18px"><button class="btn alt" id="quit">Arrêter la session</button></div>`;
+ for(const b of document.querySelectorAll(".opt"))b.onclick=()=>answer(+b.dataset.k);
+ $("#quit").onclick=()=>{Z=null;show("home");home()};
+ document.querySelector(".opt").focus({preventScroll:true});
+}
+function update(q,right){
+ const s=P[q.id]||{b:0,d:0,ok:0,ko:0};
+ if(right){s.b=s.b===0?2:Math.min(5,s.b+1);s.ok++}else{s.b=1;s.ko++}
+ s.d=today()+INT[s.b];P[q.id]=s;save();return s;
+}
+function answer(k){
+ if(Z.done)return;Z.done=true;
+ const it=Z.queue[Z.i],q=it.q,right=Z.opts[k]===q.a;
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(Z.opts[j]===q.a)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
+ let info="";
+ if(!it.rep){const s=update(q,right);
+  if(right){Z.ok++;info=`Fiche rangée en boîte ${s.b} : elle reviendra ${days(INT[s.b])}.`}
+  else{Z.errs.push(q);Z.queue.splice(Math.min(Z.i+4,Z.queue.length),0,{q,rep:true});info="Retour en boîte 1 : elle revient dans quelques questions, puis demain."}}
+ else info=right?"Bien rattrapé ! Elle revient quand même demain pour vérifier.":"Pas encore : elle revient demain.";
+ $("#fb").innerHTML=`<div class="fb ${right?"ok":"ko"}"><strong>${right?"Bonne réponse":"Réponse : "+q.a}</strong><span>${q.x}</span><small>${info}</small></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="nx">${Z.i+1<Z.queue.length?"Question suivante":"Voir le bilan"}</button></div>`;
+ $("#nx").onclick=next;$("#nx").focus({preventScroll:true});boxes();
+}
+function next(){Z.i++;if(Z.i<Z.queue.length)ask();else end()}
+function end(){
+ const e=Z.errs,r=Z.ok/Z.n;
+ const word=r===1?"Parfait !":r>=.8?"Très bien !":r>=.5?"C’est en bonne voie.":"Courage, les fiches ratées vont revenir.";
+ $("#end").innerHTML=`<p class="lead">${word}</p><p class="score">${Z.ok} / ${Z.n}</p><p class="muted">bonnes réponses du premier coup</p>
+ ${e.length?`<h2 style="font-size:22px;margin-top:26px">À retenir</h2><ul class="errs">${e.map(q=>`<li>${q.q}<br><b>${q.a}</b></li>`).join("")}</ul>`:""}
+ <div class="row" style="margin-top:20px"><button class="btn" id="again">Nouvelle session</button>${e.length?`<button class="btn alt" id="redo">Refaire mes erreurs</button>`:""}<button class="btn alt" id="back">Accueil</button></div>`;
+ const errs=e.slice();Z=null;show("end");
+ $("#again").onclick=()=>start(build(pool()));
+ if(errs.length)$("#redo").onclick=()=>start(shuf(errs));
+ $("#back").onclick=()=>{show("home");home()};
+}
+function fiches(){
+ const l=Q.filter(q=>q.c===fch);
+ $("#fiches").innerHTML=`<p class="lead">Les fiches</p><p class="muted">Pour apprendre avant de te tester : la question, la réponse et l’essentiel à savoir.</p>
+ <div class="row" style="margin-top:14px">${K.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${k===fch}"><b>${k.slice(1)}</b> · ${C[k][1]}</button>`).join("")}</div>
+ <div class="fiches">${l.map(q=>{const s=st(q),tag=!s?"":s.b>=4?`<span class="dot a">acquise</span>`:`<span class="dot">boîte ${s.b}</span>`;
+  return `<div class="fiche"><p>${q.q}${tag}</p><p><b>${q.a}</b></p><small>${q.x}</small></div>`}).join("")}</div>`;
+ for(const b of document.querySelectorAll("[data-f]"))b.onclick=()=>{fch=b.dataset.f;fiches()};
+}
+for(const b of document.querySelectorAll(".tab"))b.onclick=()=>{
+ if(b.dataset.v==="fiches"){show("fiches");fiches()}else{if(Z){show("quiz")}else{show("home");home()}}
+};
+document.addEventListener("keydown",e=>{
+ if($("#quiz").hidden||!Z)return;
+ const k="1234".indexOf(e.key)>=0?"1234".indexOf(e.key):"abcd".indexOf(e.key.toLowerCase());
+ if(!Z.done&&k>=0&&e.key.length===1){e.preventDefault();answer(k)}
+ else if(Z.done&&e.key==="Enter"&&document.activeElement.id!=="nx"){e.preventDefault();next()}
+});
+home();
+}
+</script>
+</body>
+</html>
